@@ -5,8 +5,10 @@ import { useState } from "react";
 import { useMarket, useOdds, usePosition, usePayout, useBuyYes, useBuyNo, useClaimReward } from "@/hooks/contract";
 import { useWallet } from "@/hooks/useWallet";
 import { OddsBar } from "@/components/OddsBar";
+import { MarketDetailSkeleton } from "@/components/Skeleton";
 import { Wallet, Loader2, ArrowLeft, Clock, AlertTriangle, CheckCircle, Trophy } from "lucide-react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import {
   formatAmount,
   formatTimestamp,
@@ -41,11 +43,7 @@ export default function MarketDetailPage() {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-32">
-        <Loader2 className="h-8 w-8 animate-spin text-emerald-400" />
-      </div>
-    );
+    return <MarketDetailSkeleton />;
   }
 
   if (error || !market) {
@@ -65,7 +63,12 @@ export default function MarketDetailPage() {
   const noProb = odds?.no_prob ?? 5000;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
+    <motion.div
+      className="mx-auto max-w-4xl px-4 py-8"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+    >
       <Link
         href="/"
         className="mb-6 inline-flex items-center gap-1 text-sm text-zinc-400 hover:text-white"
@@ -261,6 +264,6 @@ export default function MarketDetailPage() {
           </p>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }

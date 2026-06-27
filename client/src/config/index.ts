@@ -1,12 +1,12 @@
 // OracleBet Configuration
 // Update these after contract deployment
 export const CONFIG = {
-  contractId: "YOUR_CONTRACT_ADDRESS_HERE",
+  contractId: "CD5OLPVADHW6J5TTX6QV5YJVCPRISFDIEUMW4CKSA4VIVHL6WGCMOSOF",
   networkPassphrase: "Test SDF Network ; September 2015",
   rpcUrl: "https://soroban-testnet.stellar.org",
   horizonUrl: "https://horizon-testnet.stellar.org",
   stellarNetwork: "testnet" as const,
-  oraclePublicKey: "",
+  oraclePublicKey: "GDQWRVPU2YSHUETJSZNMARMKAR32ABJHSLXHXKM3Z3RDMFYRGGUKMA6L",
 };
 
 export const STATUS = {

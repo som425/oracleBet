@@ -33,7 +33,7 @@ const wallets = [
 ];
 
 interface Props {
-  onConnect: (id: string) => void;
+  onConnect: () => void;
   isLoading: boolean;
   error: string | null;
 }
@@ -68,7 +68,7 @@ export function WalletModal({ onConnect, isLoading, error }: Props) {
             {wallets.map((w) => (
               <button
                 key={w.id}
-                onClick={() => onConnect(w.id)}
+                onClick={onConnect}
                 disabled={isLoading}
                 className={cn(
                   "flex w-full items-center gap-4 rounded-xl border border-zinc-700 p-4 text-left transition-all",

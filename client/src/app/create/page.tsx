@@ -6,6 +6,7 @@ import { useCreateMarket } from "@/hooks/contract";
 import { useWallet } from "@/hooks/useWallet";
 import { Wallet, Loader2, ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 
 export default function CreateMarketPage() {
   const router = useRouter();
@@ -65,7 +66,12 @@ export default function CreateMarketPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8">
+    <motion.div
+      className="mx-auto max-w-2xl px-4 py-8"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+    >
       <Link
         href="/"
         className="mb-6 inline-flex items-center gap-1 text-sm text-zinc-400 hover:text-white"
@@ -191,6 +197,6 @@ export default function CreateMarketPage() {
           </div>
         )}
       </form>
-    </div>
+    </motion.div>
   );
 }

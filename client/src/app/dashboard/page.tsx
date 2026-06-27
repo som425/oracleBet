@@ -5,6 +5,7 @@ import { useAppStore } from "@/store";
 import { Wallet, Coins, Trophy, Activity, ArrowRight } from "lucide-react";
 import { shortenAddress, formatAmount } from "@/lib/utils";
 import Link from "next/link";
+import { motion } from "framer-motion";
 
 export default function DashboardPage() {
   const { address, balance, connected } = useWallet();
@@ -33,7 +34,12 @@ export default function DashboardPage() {
   }, 0);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <motion.div
+      className="mx-auto max-w-5xl px-4 py-8"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+    >
       <h1 className="text-2xl font-bold text-white">Dashboard</h1>
 
       {/* Stats cards */}
@@ -144,6 +150,6 @@ export default function DashboardPage() {
           </div>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 }

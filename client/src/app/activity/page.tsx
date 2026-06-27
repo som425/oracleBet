@@ -3,12 +3,18 @@
 import { useAppStore } from "@/store";
 import { Activity, Zap } from "lucide-react";
 import { formatTimestamp, shortenAddress } from "@/lib/utils";
+import { motion } from "framer-motion";
 
 export default function ActivityPage() {
   const { events } = useAppStore();
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
+    <motion.div
+      className="mx-auto max-w-4xl px-4 py-8"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+    >
       <div className="mb-6 flex items-center gap-3">
         <Zap className="h-6 w-6 text-emerald-400" />
         <h1 className="text-2xl font-bold text-white">Event Feed</h1>
@@ -50,6 +56,6 @@ export default function ActivityPage() {
           ))}
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }

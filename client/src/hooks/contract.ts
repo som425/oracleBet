@@ -94,7 +94,7 @@ export async function callContract(
 
 // --- Market ScVal parsing ---
 
-function scvToMarket(scv: xdr.ScVal): Market {
+export function scvToMarket(scv: xdr.ScVal): Market {
   const map = scv.map();
   if (!map) throw new Error("Expected map");
 
@@ -328,6 +328,39 @@ export function useCreateMarket() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["marketCount"] });
     },
+  });
+}
+
+// --- Transaction Status Polling ---
+
+export function useTransactionPolling() {
+  const { transactions, updateTransaction } = useAppStore();
+
+  return useQuery({
+    queryKey: ["txPolling"],
+    queryFn: async () => {
+      const pending = transactions.filter((tx) => tx.status === "pending" && tx.hash);
+      if (pending.length === 0) return null;
+
+      const server = new rpc.Server(CONFIG.rpcUrl);
+
+      for (const tx of pending) {
+        try {
+          const result = await server.getTransaction(tx.hash);
+          if (result.status === "SUCCESS") {
+            updateTransaction(tx.hash, { status: "confirmed", confirmedAt: Date.now() });
+          } else if (result.status === "FAILED") {
+            updateTransaction(tx.hash, { status: "failed" });
+          }
+          // If status is NOT_FOUND, skip (still pending)
+        } catch {
+          // skip — will retry on next poll
+        }
+      }
+      return null;
+    },
+    enabled: transactions.some((tx) => tx.status === "pending" && !!tx.hash),
+    refetchInterval: 5_000,
   });
 }
 

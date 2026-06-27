@@ -1,16 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { useMarketCount, useOdds, useMarket } from "@/hooks/contract";
+import { useMarketCount } from "@/hooks/contract";
 import { MarketCard } from "@/components/MarketCard";
+import { MarketCardSkeleton } from "@/components/Skeleton";
 import { useWallet } from "@/hooks/useWallet";
+import { useAppStore } from "@/store";
 import type { Market } from "@/types";
 import { useQuery } from "@tanstack/react-query";
-import { readContract, toScValU64 } from "@/hooks/contract";
-import { scValToNative } from "@stellar/stellar-sdk";
+import { readContract, toScValU64, scvToMarket } from "@/hooks/contract";
 import { CONFIG } from "@/config";
-import { Loader2, TrendingUp, PlusCircle } from "lucide-react";
+import { TrendingUp, PlusCircle } from "lucide-react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 
 function useAllMarkets() {
   const { data: count } = useMarketCount();
@@ -25,7 +27,7 @@ function useAllMarkets() {
       for (const id of ids) {
         try {
           const retval = await readContract("get_market", [toScValU64(id)]);
-          const m = retval as unknown as Market & { id: number };
+          const m = scvToMarket(retval);
           results.push({ ...m, id });
         } catch {
           // skip
@@ -42,6 +44,7 @@ function useAllMarkets() {
 export default function HomePage() {
   const { data: markets, isLoading, error } = useAllMarkets();
   const { connected, address } = useWallet();
+  const { setWalletModalOpen } = useAppStore();
   const [filter, setFilter] = useState<"all" | "open" | "closed" | "finalized">("all");
 
   const filtered = (markets ?? []).filter((m) => {
@@ -72,7 +75,10 @@ export default function HomePage() {
             Create Market
           </Link>
           {!connected && (
-            <button className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 px-5 py-2.5 text-sm font-medium text-zinc-300 transition-colors hover:bg-zinc-800">
+            <button
+              onClick={() => setWalletModalOpen(true)}
+              className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 px-5 py-2.5 text-sm font-medium text-zinc-300 transition-colors hover:bg-zinc-800"
+            >
               <TrendingUp className="h-4 w-4" />
               Connect Wallet
             </button>
@@ -99,8 +105,10 @@ export default function HomePage() {
 
       {/* Market grid */}
       {isLoading && (
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="h-8 w-8 animate-spin text-emerald-400" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <MarketCardSkeleton key={i} />
+          ))}
         </div>
       )}
 
@@ -126,11 +134,26 @@ export default function HomePage() {
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <motion.div
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        initial="hidden"
+        animate="visible"
+        variants={{
+          visible: { transition: { staggerChildren: 0.05 } },
+        }}
+      >
         {filtered.map((market) => (
-          <MarketCard key={market.id} market={market} />
+          <motion.div
+            key={market.id}
+            variants={{
+              hidden: { opacity: 0, y: 20 },
+              visible: { opacity: 1, y: 0 },
+            }}
+          >
+            <MarketCard market={market} />
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
     </div>
   );
 }

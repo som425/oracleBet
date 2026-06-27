@@ -3,12 +3,18 @@
 import { useAppStore } from "@/store";
 import { History, ExternalLink } from "lucide-react";
 import { formatTimestamp, getExplorerUrl } from "@/lib/utils";
+import { motion } from "framer-motion";
 
 export default function TransactionsPage() {
   const { transactions } = useAppStore();
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
+    <motion.div
+      className="mx-auto max-w-4xl px-4 py-8"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+    >
       <div className="mb-6 flex items-center gap-3">
         <History className="h-6 w-6 text-emerald-400" />
         <h1 className="text-2xl font-bold text-white">Transaction History</h1>
@@ -86,6 +92,6 @@ export default function TransactionsPage() {
           </table>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }
